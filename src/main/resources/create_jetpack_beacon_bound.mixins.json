@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.macatmovie.createjetpackbeaconbound.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BeaconBlockEntityAccessor",
+    "JetpackItemMixin",
+    "JetpackLogicMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ControlSenderMixin",
+    "ControlsDisplayMixin"
+  ]
+}

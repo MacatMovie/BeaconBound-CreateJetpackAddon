@@ -1,0 +1,75 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = archives_base_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+
+    maven {
+        name = 'PossibleTriangle'
+        url = uri('https://registry.somethingcatchy.net/repository/maven-releases')
+        content {
+            includeGroup('com.possible-triangle')
+        }
+    }
+
+    // Fallback for manual testing: drop dependency jars into ./libs if the Maven host is unreachable.
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    compileOnly "com.possible-triangle:flightlib-api:${flightlib_version}"
+
+    // Optional manual fallback: place flightlib-api / runtime jars in ./libs.
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${archives_base_name}.jar"
+}

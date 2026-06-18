@@ -1,0 +1,4 @@
+{
+  "item.create_jetpack.jetpack.tooltip.summary": "Requires active beacon signal to fly. Losing signal deactivates engine and triggers emergency slow fall. Refill with pressurized air using Create rotational power.",
+  "item.create_jetpack.netherite_jetpack.tooltip.summary": "Requires active beacon signal to fly. Losing signal deactivates engine and triggers emergency slow fall. Refill with pressurized air using Create rotational power."
+}
