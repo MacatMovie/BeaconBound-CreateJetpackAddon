@@ -2,9 +2,9 @@ package com.macatmovie.createjetpackbeaconbound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import com.macatmovie.createjetpackbeaconbound.mixin.BeaconBlockEntityAccessor;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -83,8 +83,36 @@ public final class BeaconRangeCache {
     }
 
     private static int getBeaconLevel(BeaconBlockEntity beacon) {
-        int levels = ((BeaconBlockEntityAccessor) beacon).createJetpackBeaconBound$getLevels();
-        return Math.max(0, Math.min(4, levels));
+        Level level = beacon.getLevel();
+        if (level == null) {
+            return 0;
+        }
+
+        BlockPos beaconPos = beacon.getBlockPos();
+        int detectedLevels = 0;
+
+        for (int beaconLevel = 1; beaconLevel <= 4; beaconLevel++) {
+            int baseY = beaconPos.getY() - beaconLevel;
+            boolean validLayer = true;
+
+            for (int x = beaconPos.getX() - beaconLevel; x <= beaconPos.getX() + beaconLevel && validLayer; x++) {
+                for (int z = beaconPos.getZ() - beaconLevel; z <= beaconPos.getZ() + beaconLevel; z++) {
+                    BlockPos basePos = new BlockPos(x, baseY, z);
+                    if (!level.hasChunkAt(basePos) || !level.getBlockState(basePos).is(BlockTags.BEACON_BASE_BLOCKS)) {
+                        validLayer = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!validLayer) {
+                break;
+            }
+
+            detectedLevels = beaconLevel;
+        }
+
+        return detectedLevels;
     }
 
     private record CacheKey(UUID playerId, ResourceKey<Level> dimension, boolean clientSide) {

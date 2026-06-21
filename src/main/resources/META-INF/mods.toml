@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[1,)"
+loaderVersion="[47,)"
 license="MIT"
 
 [[mods]]
@@ -7,33 +7,33 @@ modId="create_jetpack_beacon_bound"
 version="1.0.0"
 displayName="Create Jetpack: Beacon Bound"
 authors="MacatMovie"
-description='''Binds Create Jetpack flight to active beacon range, deactivates jetpacks on signal loss, skips FlightLib work outside range, and applies emergency slow fall until landing.'''
+description='''Beacon-bound flight limiter and safety-fall addon for Create Jetpack.'''
 
 [[dependencies.create_jetpack_beacon_bound]]
-modId="neoforge"
-type="required"
-versionRange="[21.1,)"
+modId="forge"
+mandatory=true
+versionRange="[47,)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.create_jetpack_beacon_bound]]
 modId="minecraft"
-type="required"
-versionRange="[1.21.1]"
+mandatory=true
+versionRange="[1.20.1]"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.create_jetpack_beacon_bound]]
 modId="flightlib"
-type="required"
-versionRange="[3.2.1,)"
+mandatory=true
+versionRange="[2.2.2,)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.create_jetpack_beacon_bound]]
 modId="create_jetpack"
-type="required"
-versionRange="[5.1.2,)"
+mandatory=true
+versionRange="[4.4.0,)"
 ordering="AFTER"
 side="BOTH"
 

@@ -4,10 +4,10 @@ import com.macatmovie.createjetpackbeaconbound.BeaconRangeCache;
 import com.macatmovie.createjetpackbeaconbound.CreateJetpackDetector;
 import com.possible_triangle.flightlib.api.FlightKey;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.UUID;
 
 public final class ClientBeaconGate {
@@ -17,7 +17,9 @@ public final class ClientBeaconGate {
     private static boolean cachedInsideBeaconRange = false;
     private static boolean wasOutsideSignal = false;
 
-    private static Constructor<?> keyPressedEventConstructor = null;
+    private static Constructor<?> keyEventConstructor = null;
+    private static Object flightLibNetwork = null;
+    private static Method sendToServerMethod = null;
     private static boolean keyReleaseFailed = false;
 
     private ClientBeaconGate() {
@@ -73,15 +75,31 @@ public final class ClientBeaconGate {
 
     private static void sendRelease(FlightKey key) {
         try {
-            if (keyPressedEventConstructor == null) {
-                Class<?> eventClass = Class.forName("com.possible_triangle.flightlib.logic.network.KeyPressedEvent");
-                keyPressedEventConstructor = eventClass.getConstructor(FlightKey.class, boolean.class, boolean.class);
-            }
-
-            Object event = keyPressedEventConstructor.newInstance(key, false, false);
-            PacketDistributor.sendToServer((CustomPacketPayload) event);
+            ensureFlightLibNetworkReflection();
+            Object event = keyEventConstructor.newInstance(key, false, false);
+            sendToServerMethod.invoke(flightLibNetwork, event);
         } catch (Throwable ignored) {
             keyReleaseFailed = true;
+        }
+    }
+
+    private static void ensureFlightLibNetworkReflection() throws ReflectiveOperationException {
+        if (keyEventConstructor == null) {
+            Class<?> eventClass = Class.forName("com.possible_triangle.flightlib.logic.network.KeyEvent");
+            keyEventConstructor = eventClass.getConstructor(FlightKey.class, boolean.class, boolean.class);
+        }
+
+        if (flightLibNetwork == null) {
+            Class<?> servicesClass = Class.forName("com.possible_triangle.flightlib.platform.Services");
+            Field instanceField = servicesClass.getField("INSTANCE");
+            Object servicesInstance = instanceField.get(null);
+            Method getNetworkMethod = servicesClass.getMethod("getNETWORK");
+            flightLibNetwork = getNetworkMethod.invoke(servicesInstance);
+        }
+
+        if (sendToServerMethod == null) {
+            sendToServerMethod = flightLibNetwork.getClass().getMethod("sendToServer", Object.class);
+            sendToServerMethod.setAccessible(true);
         }
     }
 }
